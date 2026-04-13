@@ -1,4 +1,4 @@
-# Irodori-TTS
+# Irodori-TTS for macOS VoiceDesign Easy Install
 
 [![Model](https://img.shields.io/badge/Model-HuggingFace-yellow)](https://huggingface.co/Aratako/Irodori-TTS-500M-v2)
 [![VoiceDesign](https://img.shields.io/badge/VoiceDesign-HuggingFace-orange)](https://huggingface.co/Aratako/Irodori-TTS-500M-v2-VoiceDesign)
@@ -6,7 +6,62 @@
 [![VoiceDesign Demo](https://img.shields.io/badge/VoiceDesign%20Demo-HuggingFace%20Space-red)](https://huggingface.co/spaces/Aratako/Irodori-TTS-500M-v2-VoiceDesign-Demo)
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
 
-Training and inference code for **Irodori-TTS**, a Flow Matching-based Text-to-Speech model. The architecture and training design largely follow [Echo-TTS](https://jordandarefsky.com/blog/2025/echo/), using [DACVAE](https://github.com/facebookresearch/dacvae) continuous latents as the generation target.
+This repository is a convenience fork of the upstream **Irodori-TTS v2** codebase with a macOS-friendly VoiceDesign workflow on top. It is intended to be redistributed as an easy-install package for the app itself, while keeping the model and codec weights out of the repository. The architecture and training design largely follow [Echo-TTS](https://jordandarefsky.com/blog/2025/echo/), using [DACVAE](https://github.com/facebookresearch/dacvae) continuous latents as the generation target.
+
+## Redistribution Policy
+
+- This repository redistributes **source code, launcher scripts, and documentation only**.
+- It does **not** bundle the model checkpoint, codec weights, Hugging Face cache, or generated audio.
+- On first launch, the app downloads the official checkpoint `Aratako/Irodori-TTS-500M-v2-VoiceDesign` and codec `Aratako/Semantic-DACVAE-Japanese-32dim` directly from Hugging Face into the user's local cache.
+- The bundled code follows the upstream MIT license. See [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [LICENSE_CLEARING.md](LICENSE_CLEARING.md).
+- The VoiceDesign model card also lists ethical restrictions such as no impersonation and no misinformation. Please review them before redistribution or use.
+
+## Ethical Use
+
+Use this app responsibly. Do not use it to impersonate real people without explicit consent, mislead others, spread misinformation, harass people, or hide that generated speech is synthetic when disclosure is appropriate.
+
+## macOS Quick Start
+
+This repo is set up for **Apple Silicon macOS** with a project-local `.venv` managed by `uv`.
+
+If you downloaded this repository as a ZIP, unzip it anywhere you like and double-click `Launch Irodori VoiceDesign.command`.
+
+```bash
+./scripts/bootstrap-macos.sh
+./scripts/run-voicedesign.sh
+```
+
+Then open `http://127.0.0.1:7861`.
+
+Double-click launch on macOS:
+
+```bash
+./launch-voicedesign.sh
+```
+
+Or double-click `Launch Irodori VoiceDesign.command` in Finder.
+
+- The default model is `Aratako/Irodori-TTS-500M-v2-VoiceDesign`.
+- The first generation downloads about `2.05 GB` of model weights and about `430 MB` of codec weights into the Hugging Face cache.
+- If MPS is unstable on your machine, start in CPU mode with `./scripts/run-voicedesign.sh --cpu`.
+- The simple GUI lives in `app_voicedesign_simple.py`. The original full VoiceDesign UI remains available in `gradio_app_voicedesign.py`.
+
+### Before You Publish This Repo
+
+Run the distribution check before pushing a public copy:
+
+```bash
+./scripts/check-distributable.sh
+```
+
+That script fails when it finds model files or other artifacts that should stay out of the easy-install repository.
+
+### VoiceDesign Tips
+
+- `text` is the line to be spoken, and `caption` describes the speaker, tone, emotion, distance, or atmosphere.
+- Emoji control is supported, so prompts like `🤭`, `😠`, `🫶` can shape delivery further.
+- The model is Japanese-only.
+- Hard Kanji readings can be weaker than some other TTS models, so rewriting difficult words in Hiragana or Katakana often helps.
 
 > [!IMPORTANT]
 > `main` tracks the **v2** codebase and is intended for use with the **Irodori-TTS-500M-v2** and **Irodori-TTS-500M-v2-VoiceDesign** model releases.
@@ -44,17 +99,51 @@ Audio is represented as continuous latent sequences via the codec configured by 
 
 ## Installation
 
+Clone this repository, or download the ZIP from GitHub and extract it.
+
 ```bash
-git clone https://github.com/Aratako/Irodori-TTS.git
-cd Irodori-TTS
-uv sync
+git clone https://github.com/kouminiku-9900/irodori-easyinstaller.git your-local-dir
+cd your-local-dir
+./scripts/bootstrap-macos.sh
 ```
 
-**Note**: For Linux/Windows with CUDA, PyTorch is automatically installed from the cu128 index. For macOS (MPS) or CPU-only usage, `uv sync` will install the default PyTorch build.
+**Note**: For Linux/Windows with CUDA, PyTorch is automatically installed from the cu128 index. For macOS (MPS) or CPU-only usage, `uv sync` installs the default PyTorch build into the local `.venv`.
 
 ## Quick Start
 
-### Simple Inference
+### VoiceDesign GUI for macOS
+
+```bash
+./scripts/run-voicedesign.sh
+```
+
+One-file launcher:
+
+```bash
+./launch-voicedesign.sh
+```
+
+CPU fallback:
+
+```bash
+./scripts/run-voicedesign.sh --cpu
+```
+
+One-file CPU fallback:
+
+```bash
+./launch-voicedesign.sh --cpu
+```
+
+The simple macOS GUI is designed around `text` + `caption` and keeps only the most useful tuning controls in a collapsible panel.
+
+### Original VoiceDesign Gradio UI
+
+```bash
+uv run --python .venv/bin/python python gradio_app_voicedesign.py --server-name 0.0.0.0 --server-port 7861
+```
+
+### Simple CLI Inference
 
 ```bash
 uv run python infer.py \

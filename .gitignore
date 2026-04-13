@@ -217,3 +217,11 @@ __marimo__/
 
 gradio_outputs/
 gradio_outputs_voicedesign/
+outputs/
+
+# Model and codec artifacts should never be published with the easy-install repo.
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
